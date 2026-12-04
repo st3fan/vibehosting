@@ -1,0 +1,30 @@
+services:
+  vibehosting:
+    build: .
+    restart: unless-stopped
+    environment:
+      VIBE_MCP_TOKEN: ${VIBE_MCP_TOKEN:?Set VIBE_MCP_TOKEN in .env}
+      VIBE_MCP_URL: ${VIBE_MCP_URL:-http://mcp.localhost:8080}
+      VIBE_DEV_URL: ${VIBE_DEV_URL:-http://dev.localhost:8080}
+      VIBE_APPS_URL: ${VIBE_APPS_URL:-http://apps.localhost:8080}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - apps:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+  cloudflared:
+    image: cloudflare/cloudflared:2026.11.0
+    profiles: ["tunnel"]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    restart: unless-stopped
+    depends_on:
+      vibehosting:
+        condition: service_healthy
+volumes:
+  apps:

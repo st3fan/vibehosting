@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1e1c32">
+<title>Three city clock</title>
+<style>
+  :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #1e1c32; color: #f5f5fc; }
+  main { max-width: 32rem; margin: 8vh auto; padding: 0 1.25rem; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: .75rem 0; padding: 1rem; border: 1px solid #5b5674; border-radius: .75rem; }
+  time { color: #99f7ce; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Three city clock</h1>
+  <ul>
+    <li>Toronto <time data-zone="America/Toronto"></time></li>
+    <li>Amsterdam <time data-zone="Europe/Amsterdam"></time></li>
+    <li>London <time data-zone="Europe/London"></time></li>
+  </ul>
+</main>
+<script>
+  const clocks = [...document.querySelectorAll("time")].map(node => ({
+    node,
+    format: new Intl.DateTimeFormat(undefined, {timeZone: node.dataset.zone, hour: "2-digit", minute: "2-digit", second: "2-digit"})
+  }));
+  function tick() {
+    const now = new Date();
+    for (const {node, format} of clocks) {
+      node.dateTime = now.toISOString();
+      node.textContent = format.format(now);
+    }
+  }
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>
