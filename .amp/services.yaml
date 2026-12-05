@@ -1,0 +1,6 @@
+services:
+  web:
+    command: npm start
+    health: /healthz
+    portal:
+      title: App
